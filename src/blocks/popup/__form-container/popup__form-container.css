@@ -1,0 +1,13 @@
+.popup__form-container {
+    box-sizing: border-box;
+    width: calc(100% - 38px);
+    max-width: 430px;
+    background-color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+    align-items: center;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.15);
+    border-radius: 10px;
+    position: relative;
+}

@@ -1,0 +1,10 @@
+.popup__save-button_disabled {
+    background: #FFFFFF;
+    border: 1px solid #999999;
+    color: #777777;
+}
+
+.popup__save-button_disabled:hover {
+    opacity: 1;
+    cursor: not-allowed;
+}
