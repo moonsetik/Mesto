@@ -6,7 +6,10 @@ const config = {
   },
 };
 
-const getResponseData = (res) => res.ok ? res.json() : Promise.reject(new Error(`Ошибка: ${res.status}`));
+function getResponseData(response) {
+  if (!response.ok) throw new Error(String(response.status));
+  if (response.status !== 204) return response.json();
+}
 
 const request = (path, method = 'GET', data) => fetch(`${config.baseUrl}${path}`, {
   method,

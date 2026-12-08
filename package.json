@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh workflow run deploy.yml --ref main"
   },
   "devDependencies": {
     "vite": "^6.0.0",

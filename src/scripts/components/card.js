@@ -20,7 +20,7 @@ export function createCard(data, userId, { onDelete, onLike, onImage, onInfo }) 
   updateLikes(card, data, userId);
 
   if (data.owner._id === userId) {
-    deleteButton.addEventListener('click', () => onDelete(data._id, card));
+    deleteButton.addEventListener('click', () => onDelete(data._id, card, deleteButton));
   } else {
     deleteButton.remove();
   }

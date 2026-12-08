@@ -7,12 +7,10 @@ const profilePopup = document.querySelector('#popup_profile');
 const placePopup = document.querySelector('#popup_place');
 const avatarPopup = document.querySelector('#popup_avatar');
 const imagePopup = document.querySelector('#popup_image');
-const confirmPopup = document.querySelector('#popup_confirm');
 const infoPopup = document.querySelector('#popup_info');
 const profileForm = profilePopup.querySelector('form');
 const placeForm = placePopup.querySelector('form');
 const avatarForm = avatarPopup.querySelector('form');
-const confirmForm = confirmPopup.querySelector('form');
 const profileName = document.querySelector('.profile__name');
 const profileAbout = document.querySelector('.profile__workplace');
 const profileAvatar = document.querySelector('.profile__avatar-image');
@@ -29,10 +27,12 @@ const validationConfig = {
   submitButtonSelector: '.popup__button',
   inactiveButtonClasses: ['popup__button_disabled', 'popup__save-button_disabled'],
   inputErrorClass: 'form__input_type_error',
+  canSubmit: (form) => form !== profileForm
+    || form.elements.name.value !== profileName.textContent
+    || form.elements.about.value !== profileAbout.textContent,
   errorClass: 'form__input-error_active',
 };
 let userId;
-let selectedCard;
 let infoRequestId = 0;
 
 function handleError(error) {
@@ -52,10 +52,13 @@ function handleImage(data) {
   openModalWindow(imagePopup);
 }
 
-function handleDelete(cardId, card) {
-  if (confirmForm.getAttribute('aria-busy') === 'true') return;
-  selectedCard = { cardId, card };
-  openModalWindow(confirmPopup);
+function handleDelete(cardId, card, button) {
+  if (button.disabled) return;
+  button.disabled = true;
+  deleteCard(cardId)
+    .then(() => card.remove())
+    .catch(handleError)
+    .finally(() => { button.disabled = false; });
 }
 
 function handleLike(cardId, card, button) {
@@ -177,13 +180,6 @@ avatarForm.addEventListener('submit', (event) => {
 placeForm.addEventListener('submit', (event) => {
   event.preventDefault();
   submitForm(placeForm, placePopup, 'Создание…', () => addCard({ name: placeForm.elements.name.value, link: placeForm.elements.link.value }), (data) => renderCard(data, true));
-});
-
-confirmForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (!selectedCard) return;
-  const { cardId, card } = selectedCard;
-  submitForm(confirmForm, confirmPopup, 'Удаление…', () => deleteCard(cardId), () => { card.remove(); selectedCard = undefined; });
 });
 
 enableValidation(validationConfig);

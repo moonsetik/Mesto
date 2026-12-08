@@ -1,6 +1,8 @@
 name: Deploy Mesto to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -8,13 +10,16 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
-
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +27,15 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Build Mesto
+        env:
+          VITE_MESTO_TOKEN: ${{ secrets.MESTO_PAGES_TOKEN }}
+        run: |
+          if [ -z "$VITE_MESTO_TOKEN" ]; then
+            echo "::error::Set MESTO_PAGES_TOKEN to a token approved for public browser builds."
+            exit 1
+          fi
+          npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

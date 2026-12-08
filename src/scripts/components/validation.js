@@ -35,8 +35,8 @@ function enableSubmitButton(button, config) {
   button.classList.remove(...config.inactiveButtonClasses);
 }
 
-function toggleButtonState(inputs, button, config) {
-  if (hasInvalidInput(inputs)) disableSubmitButton(button, config);
+function toggleButtonState(form, inputs, button, config) {
+  if (hasInvalidInput(inputs) || !config.canSubmit(form)) disableSubmitButton(button, config);
   else enableSubmitButton(button, config);
 }
 
@@ -44,11 +44,11 @@ function setEventListeners(form, config) {
   const inputs = Array.from(form.querySelectorAll(config.inputSelector));
   const button = form.querySelector(config.submitButtonSelector);
   if (!inputs.length || !button) return;
-  toggleButtonState(inputs, button, config);
+  toggleButtonState(form, inputs, button, config);
   inputs.forEach((input) => {
     input.addEventListener('input', () => {
       checkInputValidity(form, input, config);
-      toggleButtonState(inputs, button, config);
+      toggleButtonState(form, inputs, button, config);
     });
   });
 }
