@@ -1,7 +1,9 @@
+const authorizationToken = "8380c366-88c8-48de-b683-a3b0051bab70";
+
 const config = {
   baseUrl: 'https://mesto.nomoreparties.co/v1/apf-cohort-203',
   headers: {
-    authorization: import.meta.env.VITE_MESTO_TOKEN || '',
+    authorization: authorizationToken,
     'Content-Type': 'application/json',
   },
 };

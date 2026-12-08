@@ -1,6 +1,6 @@
 import { getUserInfo, getCardList, setUserInfo, setUserAvatar, addCard, deleteCard, changeLike } from './components/api.js';
-import { createCard, updateLikes } from './components/card.js';
-import { openModalWindow, closeModalWindow } from './components/modal.js';
+import { createCard, insertCard, isCardLiked, removeCard, runCardAction, updateLikes } from './components/card.js';
+import { openModalWindow, closeModalWindow, enableModalClosing } from './components/modal.js';
 import { enableValidation, clearValidation } from './components/validation.js';
 
 const profilePopup = document.querySelector('#popup_profile');
@@ -53,21 +53,17 @@ function handleImage(data) {
 }
 
 function handleDelete(cardId, card, button) {
-  if (button.disabled) return;
-  button.disabled = true;
-  deleteCard(cardId)
-    .then(() => card.remove())
-    .catch(handleError)
-    .finally(() => { button.disabled = false; });
+  return runCardAction(button, async () => {
+    await deleteCard(cardId);
+    removeCard(card);
+  }, handleError);
 }
 
 function handleLike(cardId, card, button) {
-  if (button.disabled) return;
-  button.disabled = true;
-  changeLike(cardId, button.classList.contains('card__item-like-button_active'))
-    .then((data) => updateLikes(card, data, userId))
-    .catch(handleError)
-    .finally(() => { button.disabled = false; });
+  return runCardAction(button, async () => {
+    const updatedCard = await changeLike(cardId, isCardLiked(button));
+    updateLikes(card, button, updatedCard, userId);
+  }, handleError);
 }
 
 function formatDate(date) {
@@ -110,9 +106,13 @@ function handleInfo(cardId) {
 }
 
 function renderCard(data, prepend = false) {
-  const card = createCard(data, userId, { onDelete: handleDelete, onLike: handleLike, onImage: handleImage, onInfo: handleInfo });
-  if (prepend) cardsList.prepend(card);
-  else cardsList.append(card);
+  const card = createCard(data, userId, {
+    onDelete: handleDelete,
+    onLike: handleLike,
+    onImage: handleImage,
+    onInfo: handleInfo,
+  });
+  insertCard(cardsList, card, prepend);
 }
 
 function submitForm(form, popup, loadingText, request, onSuccess) {
@@ -127,7 +127,7 @@ function submitForm(form, popup, loadingText, request, onSuccess) {
   request()
     .then((data) => {
       onSuccess(data);
-      closeModalWindow(popup);
+      if (popup.classList.contains('popup_active')) closeModalWindow(popup);
     })
     .catch(handleError)
     .finally(() => {
@@ -138,12 +138,7 @@ function submitForm(form, popup, loadingText, request, onSuccess) {
     });
 }
 
-document.querySelectorAll('.popup').forEach((popup) => {
-  popup.querySelector('.popup__escape-button').addEventListener('click', () => closeModalWindow(popup));
-  popup.addEventListener('click', (event) => {
-    if (event.target === popup) closeModalWindow(popup);
-  });
-});
+document.querySelectorAll('.popup').forEach(enableModalClosing);
 
 document.querySelector('.profile__edit-button').addEventListener('click', () => {
   if (!userId) return;

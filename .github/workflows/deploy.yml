@@ -27,15 +27,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Build Mesto
-        env:
-          VITE_MESTO_TOKEN: ${{ secrets.MESTO_PAGES_TOKEN }}
-        run: |
-          if [ -z "$VITE_MESTO_TOKEN" ]; then
-            echo "::error::Set MESTO_PAGES_TOKEN to a token approved for public browser builds."
-            exit 1
-          fi
-          npm run build
+      - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

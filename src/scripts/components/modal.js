@@ -11,7 +11,13 @@ export function openModalWindow(popup) {
 }
 
 export function closeModalWindow(popup) {
-  if (!popup.classList.contains('popup_active')) return;
   popup.classList.remove('popup_active');
   document.removeEventListener('keydown', handleEscape);
+}
+export function enableModalClosing(popup) {
+  popup.addEventListener('click', (event) => {
+    if (event.target === popup || event.target.closest('.popup__escape-button')) {
+      closeModalWindow(popup);
+    }
+  });
 }

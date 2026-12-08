@@ -2,18 +2,15 @@
 
 Учебный проект «Работа с сервером». Вариант 1 — статистика отдельной карточки.
 
-[Открыть Mesto на GitHub Pages](https://moonsetik.github.io/Mesto/)
+[Открыть Mesto на GitHub Pages](https://moonsetik.github.io/Mesto-ad/)
 
 ## Локальный запуск
 
 1. Установите Node.js и выполните `npm ci`.
-2. Скопируйте `.env.example` в `.env.local` и укажите свой учебный токен в переменной `VITE_MESTO_TOKEN`.
-3. Выполните `npm run dev` для запуска или `npm run build` для сборки в `dist`.
+2. Выполните `npm run dev` для запуска или `npm run build` для сборки в `dist`.
 
 ## Публикация
 
 GitHub Actions собирает и публикует проект из ветки `main`. Для ручной публикации установите GitHub CLI, войдите через `gh auth login` и выполните `npm run deploy`.
-
-Публичная сборка требует `MESTO_PAGES_TOKEN` в настройках GitHub Actions. Используйте здесь только токен, разрешённый для публичной браузерной сборки. Vite включает его в JavaScript, который скачивает браузер. Личный учебный токен используйте локально.
 
 Основа вёрстки — открытый проект dacorm/mesto (ISC).
