@@ -1,7 +1,4 @@
 .popup_active {
-    overflow-y: auto;
-    box-sizing: border-box;
-    padding: 48px 0;
     visibility: visible;
     opacity: 1;
 }
